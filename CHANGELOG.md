@@ -3,6 +3,12 @@
 All notable changes to this project are documented in this file.
 
 
+## [2026.12.0] - 2026-12-31
+
+### Features
+- show the clock time next to the minutes (#36)
+
+
 ## [2026.10.9] - 2026-10-30
 
 ### Fixes
