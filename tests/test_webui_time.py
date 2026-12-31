@@ -76,10 +76,10 @@ def test_minutes_until_ignores_device_timezone(tz):
 BOARD_HARNESS = """
 Object.assign(globalThis, require(process.argv[1]));
 const src = require('fs').readFileSync(process.argv[2], 'utf8');
-const start = src.indexOf('function groupByPlatform');
+const start = src.indexOf('function fmtTime');
 const end = src.indexOf('\\n}\\n', src.indexOf('function upcoming')) + 3;
 const f = new Function(src.slice(start, end)
-  + '; return { upcoming, platformLabel, groupByPlatform };')();
+  + '; return { upcoming, platformLabel, groupByPlatform, etaHtml };')();
 const now = new Date('2026-09-26T13:55:00Z'); // 15:55 in Cologne
 const deps = [
   { line: '5', planned: '154000', realtime: '154000' },  // gone
@@ -89,6 +89,12 @@ const deps = [
   { line: '5', planned: '', realtime: null },            // unparseable
 ];
 console.log(JSON.stringify({
+  eta: [
+    { planned: '155500', realtime: '160100', delay_minutes: 6 },
+    { planned: '155500', realtime: null },
+    { planned: '160500', realtime: '160900', cancelled: true },
+    { planned: '', realtime: null },
+  ].map(d => f.etaHtml(d, now).replace(/<[^>]+>/g, '')),
   upcoming: f.upcoming(deps, now).map(d => d.planned),
   labels: ['Steig 1', '2', 'A', '', null].map(f.platformLabel),
   order: f.groupByPlatform([{ platform: 'Steig 10' }, { platform: null },
@@ -100,6 +106,12 @@ console.log(JSON.stringify({
 @pytest.mark.parametrize("tz", ["Europe/Berlin", "Europe/Athens"])
 def test_board_hides_past_departures_and_labels_platforms(tz):
     result = run_node(BOARD_HARNESS, str(WEBUI / "departures.html"), tz=tz)
+    assert result["eta"] == [
+        "6 Min (16:01 Uhr)+6",
+        "Sofort (15:55 Uhr)",
+        "Entfällt (16:05 Uhr)",
+        "—",
+    ]
     assert result["upcoming"] == ["155000", "160500", ""]
     assert result["labels"] == ["Steig 1", "Steig 2", "Steig A", "", ""]
     assert result["order"] == ["Steig 2", "Steig 10", ""]
