@@ -96,7 +96,9 @@ async function loadFavPreview() {
     }
     candidates.sort((a, b) => a.eta - b.eta);
     const { d: next, eta } = candidates[0];
-    el.textContent = `${next.line} → ${next.direction} · ${eta === 0 ? 'sofort' : `${eta} min`}`;
+    const t = parseHafasTime(next.realtime || next.planned);
+    const clock = `${String(t.hour % 24).padStart(2, '0')}:${String(t.minute).padStart(2, '0')}`;
+    el.textContent = `${next.line} → ${next.direction} · ${eta === 0 ? 'sofort' : `${eta} min`} (${clock} Uhr)`;
   } catch (err) { /* ignore, purely optional */ }
 }
 loadFavPreview();

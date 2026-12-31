@@ -423,7 +423,7 @@ footer.app-footer { max-width: 960px; margin: 0 auto; padding: 0 16px 24px; colo
 /* Multi-stop board grid (departures.html) — each favorite/previewed stop is
    its own live card, no click required to see it; the grid itself replaces
    a separate "Favoriten" list. */
-.stop-boards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-bottom: 8px; }
+.stop-boards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 16px; margin-bottom: 8px; }
 .stop-board-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
 .stop-board-name { font-weight: 700; font-size: 15px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .stop-board-actions { display: flex; align-items: center; gap: 2px; flex: none; }
@@ -449,6 +449,7 @@ footer.app-footer { max-width: 960px; margin: 0 auto; padding: 0 16px 24px; colo
 .led-row .led-num { text-align: center; }
 .led-row .led-dest { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-transform: uppercase; }
 .led-row .led-eta { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.led-row .led-eta .led-time { font-size: .8em; opacity: .8; }
 .led-row .led-eta .delay-tag { font-size: 11px; opacity: .75; margin-left: 2px; }
 .led-ticker {
   margin-top: 6px; padding-top: 6px; border-top: 1px solid rgb(255 159 28 / .2);

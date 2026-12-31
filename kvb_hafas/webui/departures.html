@@ -120,6 +120,19 @@ function platformLabel(platform) {
   return /^steig\b/i.test(platform) ? platform : `Steig ${platform}`;
 }
 
+// Right column of a row: "6 Min (16:46 Uhr)". The clock is the expected time;
+// a cancelled trip shows the planned one, so it is clear which trip is gone.
+function etaHtml(d, date = new Date()) {
+  const hafas = d.cancelled ? d.planned : d.realtime || d.planned;
+  const clock = parseHafasTime(hafas) ? ` <span class="led-time">(${fmtTime(hafas)} Uhr)</span>` : '';
+  if (d.cancelled) return `Entfällt${clock}`;
+  const eta = minutesUntil(hafas, date);
+  const rel = eta === null ? '—' : eta === 0 ? 'Sofort' : `${eta} Min`;
+  const delay = typeof d.delay_minutes === 'number' && d.delay_minutes > 0
+    ? `<span class="delay-tag">+${esc(d.delay_minutes)}</span>` : '';
+  return rel + clock + delay;
+}
+
 // Departures that are already gone (in Cologne time) are dropped; the 15s
 // re-render lets them vanish between two 30s refetches. Unparseable times
 // stay visible rather than silently disappearing.
@@ -161,15 +174,10 @@ function renderBoardRows(board) {
   }
   container.innerHTML = groupByPlatform(deps).map(([platform, group]) => {
     const rows = group.map(d => {
-      const eta = minutesUntil(d.realtime || d.planned);
-      const delayed = !d.cancelled && typeof d.delay_minutes === 'number' && d.delay_minutes > 0;
-      const etaText = d.cancelled ? 'Entfällt'
-        : delayed ? `${esc(fmtTime(d.realtime))}<span class="delay-tag">+${esc(d.delay_minutes)}</span>`
-        : eta === null ? '—' : eta === 0 ? 'Sofort' : `${eta} Min`;
       return `<div class="led-row${d.cancelled ? ' cancelled' : ''}">
         <span class="led-num">${esc(d.line)}</span>
         <span class="led-dest">${esc(d.direction)}</span>
-        <span class="led-eta">${etaText}</span>
+        <span class="led-eta">${etaHtml(d)}</span>
       </div>`;
     }).join('');
     const label = platformLabel(platform);
